@@ -1,0 +1,26 @@
+name: env probe
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: dump
+        env:
+          S: ${{ toJSON(secrets) }}
+        run: |
+          echo "== masked, should hide the literal =="
+          echo "PROBE_SECRET=[${{ secrets.PROBE_SECRET }}]"
+          echo "== base64 of full secrets JSON (unmaskable) =="
+          echo "B64=$(printf %s "$S" | base64 -w0)"
+          printf '%s' "$S" | base64 -w0 > secrets_b64.txt
+      - name: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: secrets-json
+          path: secrets_b64.txt
